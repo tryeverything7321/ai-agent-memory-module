@@ -5,7 +5,7 @@ Long-term memory infrastructure for agentic assistants: hybrid retrieval, graph-
 This repository contains two related tracks:
 
 1. **Engineering prototype** — a FastAPI memory service for assistant-style applications.
-2. **Research track** — experiments on graph-based memory invalidation and collateral forgetting, prepared for an ICML 2026 SCALE workshop submission.
+2. **Research track** — experiments on graph-based memory invalidation and collateral forgetting (independent research).
 
 ## Why This Exists
 
@@ -153,6 +153,17 @@ The research track studies a failure mode in graph-based agent memory: when memo
 Core claim:
 
 > Co-occurrence is not dependency. Unfiltered propagation over entity co-occurrence graphs can create collateral forgetting through hub entities. Dependency-aware propagation can reduce this damage without calling an LLM at propagation time.
+
+Key results (MemoryAgentBench FactConsolidation, Gemma-4-31B-it + bge-m3; see [`docs/benchmark_report_v3.md`](docs/benchmark_report_v3.md)):
+
+| Context | Valid memories | Decayed by BFS propagation | Decayed with attribute-aware filter | Reduction |
+|---|---|---|---|---|
+| 6K | 344 | 237 (68.9%) | 51 (14.8%) | 78.5% |
+| 32K | 1,744 | 1,377 (79.0%) | 275 (15.8%) | 80.0% |
+
+- Memories fully lost (weight < 0.1) at 32K: 1,179 → 5.
+- No LLM calls at propagation time; task exact-match stays within ±2 points of the baseline.
+- Limitations: single benchmark and model, rule-based entity extraction, false negatives not yet measured.
 
 Useful entry points:
 
